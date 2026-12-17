@@ -268,6 +268,8 @@ class WP_Ban_Settings {
 			)
 		);
 
+		add_filter( 'pre_update_option_' . WP_Ban_Options::OPTION, array( 'WP_Ban_Options', 'add_absent_row' ), 10, 2 );
+
 		$settings  = self::tab_page( 'settings' );
 		$templates = self::tab_page( 'templates' );
 

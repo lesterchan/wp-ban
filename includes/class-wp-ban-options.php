@@ -707,6 +707,27 @@ class WP_Ban_Options {
 	}
 
 	/**
+	 * Add the row when a settings screen save would otherwise write nothing.
+	 *
+	 * The screen saves through options.php and update_option(), which returns
+	 * before writing when the value equals the registered default it gets back
+	 * for an absent row, while the screen still says "Settings saved." This
+	 * adds the row in exactly that case, the same way write() does for an
+	 * upgrade.
+	 *
+	 * @param mixed $value     The sanitized value about to be stored.
+	 * @param mixed $old_value What get_option() returned, the default if no row.
+	 * @return mixed The value, unchanged.
+	 */
+	public static function add_absent_row( $value, $old_value ) {
+		if ( maybe_serialize( $value ) === maybe_serialize( $old_value ) && false === get_option( self::OPTION, false ) ) {
+			add_option( self::OPTION, $value );
+		}
+
+		return $value;
+	}
+
+	/**
 	 * Write the settings row from inside an upgrade.
 	 *
 	 * `update_option()` declines to write a value equal to the one

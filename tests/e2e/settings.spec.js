@@ -429,12 +429,6 @@ test.describe( 'The settings screen', () => {
 	} );
 
 	test( 'Restore Default Template puts the shipped message back', async ( { page } ) => {
-		// A stored custom message, so the save has something to overwrite. With
-		// no row at all, update_option() compares against the registered default,
-		// finds the restored message equal to it and writes nothing, which since
-		// WordPress 7.2's kses returns the default unchanged is every time.
-		setOptions( { message: '<p>A custom message</p>' } );
-
 		await openSettings( page, 'templates' );
 
 		const textarea = page.locator( '#wp-ban-message' );

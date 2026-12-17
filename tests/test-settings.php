@@ -569,6 +569,19 @@ class WP_Ban_Settings_Test extends WP_Ban_TestCase {
 	 * template had gone. Both directions, because either tab can be the one
 	 * that does the damage.
 	 */
+	public function test_saving_the_defaults_over_an_absent_row_writes_the_row() {
+		WP_Ban_Settings::register();
+		delete_option( WP_Ban_Options::OPTION );
+
+		// The Templates tab after Restore Default Template, on a site with no row.
+		update_option( WP_Ban_Options::OPTION, array( 'message' => WP_Ban_Options::default_message() ) );
+
+		$stored = get_option( WP_Ban_Options::OPTION, false );
+
+		$this->assertIsArray( $stored, 'The save writes a row rather than nothing.' );
+		$this->assertStringContainsString( 'You Are Banned.', $stored['message'], 'Holding the shipped message.' );
+	}
+
 	public function test_saving_one_tab_leaves_the_other_tabs_values_alone() {
 		$message = '<div id="wp-ban-container"><p>A carefully written message</p></div>';
 

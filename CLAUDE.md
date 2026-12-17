@@ -59,6 +59,12 @@ The rename is user-facing: 1.69.2 is on wordpress.org with the old names.
   entire audience. A header the owner had already named is never overwritten. A
   site whose proxy sets only an exotic header must name it themselves, and the
   Upgrade Notice says so.
+* **A settings-screen save over an absent row has to add the row itself.**
+  options.php saves through `update_option()`, which writes nothing when the
+  value equals the registered default it reads back for a missing row, and the
+  screen still says "Settings saved." `add_absent_row()` on
+  `pre_update_option_wp_ban_options` adds it; `write()` does the same for the
+  upgrade path.
 * **Banned visitors get 403, not 200.** Until 2.0.0 the ban page was served 200
   OK, so search engines and caches treated it as the site's real content.
   `wp_ban_status_code` restores the old behaviour.
