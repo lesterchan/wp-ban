@@ -76,7 +76,7 @@ The rename is user-facing: 1.69.2 is on wordpress.org with the old names.
 * **Entries used to be stored `esc_html()`'d**, so a referrer pattern containing
   `&` could never match a real `Referer` header, and re-saving compounded the
   encoding. The migration runs `wp_specialchars_decode( …, ENT_QUOTES )` over
-  every entry (`class-wp-ban-options.php:674`+). Storage is
+  every entry (`WP_Ban_Options::decode_legacy_list()`). Storage is
   `sanitize_text_field()`; escaping happens at the sink.
 * **`wp_ban_protect_self` drops entries matching the saving administrator's own
   IP and hostname.** The check is skipped entirely when nothing bannable was
