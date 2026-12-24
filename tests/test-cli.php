@@ -157,6 +157,26 @@ class WP_Ban_CLI_Test extends WP_Ban_TestCase {
 	}
 
 	/**
+	 * Every other format gets its own empty output, which is what a script parses.
+	 *
+	 * @return void
+	 */
+	public function test_an_empty_list_keeps_to_the_requested_format() {
+		$this->set_options( array() );
+
+		foreach ( array( 'csv', 'json', 'count' ) as $format ) {
+			WP_CLI::$items = array();
+
+			$this->run_command( 'list_', array(), array( 'format' => $format ) );
+
+			$this->assertSame( array(), $this->listed_rows(), "The formatter is given no rows for {$format}." );
+			$this->assertSame( $format, end( WP_CLI::$items )['format'], "And is asked for {$format}." );
+			$this->assertEmpty( WP_CLI::$successes, "No sentence is mixed into the {$format} output." );
+			$this->assertEmpty( WP_CLI::$logs, "Nor is any other line mixed into the {$format} output." );
+		}
+	}
+
+	/**
 	 * A list name the plugin does not have stops the command.
 	 *
 	 * @return void
@@ -662,6 +682,44 @@ class WP_Ban_CLI_Test extends WP_Ban_TestCase {
 
 		$this->assertNotEmpty( WP_CLI::$successes, 'Having nothing to report is reported on the success channel.' );
 		$this->assertEmpty( WP_CLI::$items, 'No table is printed when there is nothing to put in it.' );
+	}
+
+	/**
+	 * Every other format gets its own empty output, which is what a script parses.
+	 *
+	 * @return void
+	 */
+	public function test_empty_stats_keep_to_the_requested_format() {
+		$this->set_options( array() );
+
+		foreach ( array( 'csv', 'json', 'count' ) as $format ) {
+			WP_CLI::$items = array();
+
+			$this->run_command( 'stats', array(), array( 'format' => $format ) );
+
+			$this->assertSame( array(), $this->listed_rows(), "The formatter is given no rows for {$format}." );
+			$this->assertSame( $format, end( WP_CLI::$items )['format'], "And is asked for {$format}." );
+			$this->assertEmpty( WP_CLI::$successes, "No sentence is mixed into the {$format} output." );
+			$this->assertEmpty( WP_CLI::$logs, "Nor is any other line mixed into the {$format} output." );
+		}
+	}
+
+	/**
+	 * The total is a line for a person, so it stays out of the other formats.
+	 *
+	 * @return void
+	 */
+	public function test_stats_prints_the_total_only_for_the_table() {
+		$this->set_options( array() );
+
+		WP_Ban_Stats::record( '203.0.113.1' );
+
+		foreach ( array( 'csv', 'json', 'count' ) as $format ) {
+			$this->run_command( 'stats', array(), array( 'format' => $format ) );
+
+			$this->assertCount( 1, $this->listed_rows(), "The address is listed for {$format}." );
+			$this->assertEmpty( WP_CLI::$logs, "The total is not printed above the {$format} output." );
+		}
 	}
 
 	// --- reset -----------------------------------------------------------

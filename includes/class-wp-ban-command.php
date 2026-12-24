@@ -98,9 +98,9 @@ class WP_Ban_Command extends WP_CLI_Command {
 			}
 		}
 
-		if ( empty( $rows ) ) {
-			// An empty list is not an error. A site that bans nobody is the
-			// state every site starts in and most of them stay in.
+		if ( 'table' === $format && empty( $rows ) ) {
+			// An empty list is not an error. Other formats print their own
+			// empty output, for scripts.
 			WP_CLI::success( __( 'Nothing is on that list.', 'wp-ban' ) );
 
 			return;
@@ -416,18 +416,21 @@ class WP_Ban_Command extends WP_CLI_Command {
 		$format = isset( $assoc_args['format'] ) ? $assoc_args['format'] : 'table';
 		$stats  = WP_Ban_Stats::get();
 
-		WP_CLI::log(
-			sprintf(
-				/* translators: %s: total number of attempts turned away. */
-				__( 'Total attempts turned away: %s', 'wp-ban' ),
-				number_format_i18n( WP_Ban_Stats::total() )
-			)
-		);
+		// Table only: a line above JSON or CSV makes it unparseable.
+		if ( 'table' === $format ) {
+			WP_CLI::log(
+				sprintf(
+					/* translators: %s: total number of attempts turned away. */
+					__( 'Total attempts turned away: %s', 'wp-ban' ),
+					number_format_i18n( WP_Ban_Stats::total() )
+				)
+			);
+		}
 
-		if ( empty( $stats['users'] ) ) {
-			// The total is printed above whatever happens, because it can be
-			// non-zero with no rows behind it: a request whose address could not
-			// be resolved is counted, but there is nothing to count it against.
+		if ( 'table' === $format && empty( $stats['users'] ) ) {
+			// The total above can be non-zero with no rows behind it: a request
+			// whose address could not be resolved is counted, but there is
+			// nothing to count it against.
 			WP_CLI::success( __( 'No address has a counter of its own.', 'wp-ban' ) );
 
 			return;
