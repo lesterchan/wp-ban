@@ -4,7 +4,7 @@ Donate link: https://lesterchan.net/site/donation/
 Tags: ban, ip, hostname, referrer, bots  
 Requires at least: 6.8  
 Tested up to: 7.2  
-Stable tag: 2.0.0  
+Stable tag: 2.0.1  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -151,6 +151,12 @@ Three rows: `wp_ban_options` for the settings, `wp_ban_version` for the version 
 4. What a banned visitor gets instead of the site
 
 ## Changelog
+### 2.0.1
+* FIXED: `wp ban list` answered "Nothing is on that list." in every `--format` when there was nothing to list, so a script asking for JSON or a count got a sentence. JSON is now `[]`, a count is `0`, and CSV is its header row. The table still says it in words. Props trailwww-cell
+* FIXED: `wp ban stats` printed the total number of attempts above its output in every `--format`, so its JSON and CSV could not be parsed, and gave a sentence when no address had a counter. The total is now printed only above the table
+* FIXED: Settings from before 2.0.0 are now migrated on the first request of any kind after an update. A site updated in the background was served without its bans until somebody opened wp-admin
+* FIXED: Saving the shipped settings unchanged on a site that had none stored wrote nothing, while the screen said "Settings saved."
+
 ### 2.0.0
 * FIXED: One IP address had several spellings and the lists compare strings, so `2001:DB8::1` and `2001:db8::1` were two different ban entries, and an IPv4-mapped `::ffff:203.0.113.5` matched neither an IPv4 entry nor an IPv4 range. Where the visitor chooses the spelling that is a ban evasion; where they do not it is a silent miss, because a dual-stack server reporting `REMOTE_ADDR` in the mapped form never matched the plain IPv4 address its owner typed. Addresses are canonicalised now
 * FIXED: The banned message may contain a `<style>` element — the shipped one does — and kses has no opinion about CSS, only about markup. On multisite a site administrator holds `manage_options` and deliberately does not hold `unfiltered_html`, so they could make every banned visitor fetch a stylesheet of their choosing. `@import` and `url()` are now removed from stored CSS for anyone without that capability; everything else about the rules is left alone

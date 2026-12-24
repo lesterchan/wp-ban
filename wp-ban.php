@@ -3,7 +3,7 @@
  * Plugin Name: WP-Ban
  * Plugin URI: https://lesterchan.net/portfolio/programming/php/
  * Description: Ban users by IP, IP range, host name, user agent and referrer URL from visiting your WordPress blog.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Author: Lester 'GaMerZ' Chan
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * WP-Ban version. The last-run value is kept in the wp_ban_version row.
  */
-define( 'WP_BAN_VERSION', '2.0.0' );
+define( 'WP_BAN_VERSION', '2.0.1' );
 
 /**
  * Schema counter. Bumped only when the stored rows need reshaping.
